@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reconnect the Spark Quiz</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Figtree:wght@400;500;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500;1,9..144,600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Plan: a green arched window opens every screen, beige paper cards stack below it, and the cost of waiting sits on dark walnut. Fraunces for display, Figtree for reading, Amiri for Arabic. */
+  --green-900:#14301F;--green-800:#1B3D2A;--green-700:#24503A;--green-600:#2F6148;
+  --beige-50:#FBF6EC;--beige-100:#F3EAD8;--beige-200:#E6D8BC;--beige-300:#D4C19B;
+  --brown-800:#3A2516;--brown-700:#5B3A22;--brown-600:#7A4F2D;--brown-400:#A8794D;
+  --tan:#E0C193;--sand:#F2E3CB;--sage:#E1EADB;--ink:#43301F;--muted:#6F5740;--error:#9A3B26;
+  --font-display:"Fraunces","Iowan Old Style","Palatino Linotype",Georgia,serif;
+  --font-body:"Figtree","Segoe UI",system-ui,-apple-system,sans-serif;
+  --font-arabic:"Amiri","Noto Naskh Arabic","Traditional Arabic",serif;
+  --star-dark:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%2324503A' stroke-opacity='.11' stroke-width='1'%3E%3Cg id='s'%3E%3Crect x='-14' y='-14' width='28' height='28'/%3E%3Crect x='-14' y='-14' width='28' height='28' transform='rotate(45)'/%3E%3C/g%3E%3Cuse href='%23s' x='36' y='36'/%3E%3Cuse href='%23s' x='72'/%3E%3Cuse href='%23s' y='72'/%3E%3Cuse href='%23s' x='72' y='72'/%3E%3C/g%3E%3C/svg%3E");
+  --star-light:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='none' stroke='%23E6D8BC' stroke-opacity='.10' stroke-width='1'%3E%3Cg id='s'%3E%3Crect x='-14' y='-14' width='28' height='28'/%3E%3Crect x='-14' y='-14' width='28' height='28' transform='rotate(45)'/%3E%3C/g%3E%3Cuse href='%23s' x='36' y='36'/%3E%3Cuse href='%23s' x='72'/%3E%3Cuse href='%23s' y='72'/%3E%3Cuse href='%23s' x='72' y='72'/%3E%3C/g%3E%3C/svg%3E");
+  color-scheme:light;
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html{height:100%;background:var(--beige-100)}
+body{margin:0;min-height:100%;background:var(--beige-100) var(--star-dark);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+h1,h2,h3,p,blockquote,ul,ol{margin:0}
+h1,h2,h3{text-wrap:balance}
+.wrap{max-width:520px;margin:0 auto;padding:16px 16px 56px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+:focus-visible{outline:3px solid var(--brown-400);outline-offset:3px;border-radius:10px}
+[tabindex="-1"]:focus{outline:none}
+.stack{display:flex;flex-direction:column;gap:14px;margin-top:16px}
+.enter{animation:rise .35s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+.arch{--r:170px;position:relative;isolation:isolate;overflow:hidden;background:var(--green-800);color:var(--beige-50);text-align:center;padding:52px 26px 40px;border-radius:50% 50% 28px 28px / var(--r) var(--r) 28px 28px;box-shadow:0 22px 40px -26px rgba(20,48,31,.7)}
+.arch::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--star-light)}
+.arch::after{content:"";position:absolute;inset:10px;pointer-events:none;border:1px solid rgba(224,193,147,.35);border-radius:50% 50% 20px 20px / calc(var(--r) - 10px) calc(var(--r) - 10px) 20px 20px}
+.arch h1{font-family:var(--font-display);font-weight:600;font-size:clamp(30px,8.6vw,41px);line-height:1.07;letter-spacing:-.012em;margin-top:10px}
+.arch h1 em{font-style:italic;font-weight:500;color:var(--tan)}
+.arch .sub{margin:14px auto 0;max-width:30ch;font-size:17px;color:var(--beige-200)}
+.orn{display:block;margin:0 auto 14px;color:var(--tan)}
+.badge{width:84px;height:84px;margin:0 auto 14px;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(224,193,147,.5);color:var(--beige-50)}
+.badge svg{width:48px;height:48px}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--tan)}
+.eyebrow.dark{color:var(--brown-600)}
+.eyebrow.green{color:var(--green-700)}
+
+.card{background:var(--beige-50);border:1px solid var(--beige-200);border-radius:24px;padding:22px 20px;box-shadow:0 14px 30px -22px rgba(20,48,31,.45)}
+.card h2{font-family:var(--font-display);font-weight:600;font-size:22px;line-height:1.2;color:var(--green-900)}
+.lead{margin-top:6px;color:var(--muted);font-size:15px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;padding:0 24px;border:0;border-radius:999px;background:var(--green-700);color:var(--beige-50);font:600 17px/1.15 var(--font-body);text-align:center;cursor:pointer;text-decoration:none;transition:background .15s,transform .15s}
+.btn:hover{background:var(--green-600)}
+.btn:active{transform:translateY(1px)}
+.btn[disabled]{opacity:.7;cursor:wait}
+.btn svg{flex:none;width:19px;height:19px}
+.btn.tan{background:var(--tan);color:var(--green-900)}
+.btn.tan:hover{background:#E9CFA6}
+.btn.ghost{background:transparent;color:var(--green-800);box-shadow:inset 0 0 0 1.5px var(--green-700)}
+.btn.ghost:hover{background:rgba(36,80,58,.08)}
+.btn.sm{min-height:48px;padding:0 18px;font-size:16px}
+@media (min-width:560px){.wrap{padding-top:32px}.card{padding:26px}}
+</style>
+</head>
+<body>
+<main class="wrap" id="app">
+
+<style>
+.hero-btn{margin-top:24px}
+.meta{margin-top:14px;font-size:14px;font-weight:600;color:var(--tan)}
+.getlist{list-style:none;padding:0;margin:16px 0 20px;display:flex;flex-direction:column;gap:12px}
+.getlist li{display:flex;gap:12px;align-items:flex-start;font-size:16px}
+.tick{flex:none;width:24px;height:24px;margin-top:1px;display:grid;place-items:center;border-radius:50%;background:var(--sage);color:var(--green-700)}
+.tick svg{width:13px;height:13px}
+.byline{text-align:center;font-size:14px;color:var(--muted)}
+.byline a{color:var(--brown-600);font-weight:700;text-underline-offset:3px}
+</style>
+<section id="intro" aria-labelledby="introTitle">
+  <header class="arch">
+    <svg class="orn" viewBox="0 0 160 36" width="160" height="36" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true">
+      <path d="M6 18h52M102 18h52" opacity=".6"/>
+      <g transform="translate(80 18)">
+        <rect x="-10.5" y="-10.5" width="21" height="21" rx="1"/>
+        <rect x="-10.5" y="-10.5" width="21" height="21" rx="1" transform="rotate(45)"/>
+        <circle r="2.8" fill="currentColor" stroke="none"/>
+      </g>
+    </svg>
+    <p class="eyebrow">A 2-minute quiz for Muslim wives</p>
+    <h1 id="introTitle" tabindex="-1">Reconnect the <em>Spark</em> With Your Husband Again</h1>
+    <p class="sub">Find out where you are right now, and get your own personalized roadmap.</p>
+    <button type="button" class="btn tan hero-btn" data-start>Start the quiz</button>
+    <p class="meta">6 questions <span aria-hidden="true">·</span> Free</p>
+  </header>
+
+  <div class="stack">
+    <section class="card" aria-labelledby="getTitle">
+      <h2 id="getTitle">In 2 minutes, you’ll get</h2>
+      <ul class="getlist">
+        <li><span class="tick"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg></span><span>Your result, and the pattern behind it</span></li>
+        <li><span class="tick"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg></span><span>What staying in it is quietly costing you</span></li>
+        <li><span class="tick"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7"/></svg></span><span>Your personalized roadmap, starting this week</span></li>
+      </ul>
+      <button type="button" class="btn" data-start>Find my result</button>
+    </section>
+
+    <p class="byline">Created by Anam <span aria-hidden="true">·</span> <a href="https://www.instagram.com/anam.newwifeycoach/" target="_blank" rel="noopener">@anam.newwifeycoach</a></p>
+  </div>
+</section>
+
+<style>
+.topbar{display:flex;align-items:center;gap:12px;margin:6px 0 18px}
+.back{flex:none;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;border:1.5px solid var(--beige-300);background:var(--beige-50);color:var(--green-800);cursor:pointer}
+.back svg{width:22px;height:22px}
+.back:hover{border-color:var(--brown-400)}
+.segments{flex:1;display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.seg{height:6px;border-radius:99px;background:var(--beige-300);opacity:.55}
+.seg.done{background:var(--brown-400);opacity:1}
+.seg.now{background:var(--green-700);opacity:1}
+.count{flex:none;min-width:3em;text-align:right;font-size:14px;font-weight:700;color:var(--brown-600);font-variant-numeric:tabular-nums}
+.qcard{padding:28px 18px 20px;border-radius:28px}
+.kicker{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--brown-600)}
+.qtitle{font-family:var(--font-display);font-weight:600;font-size:26px;line-height:1.18;color:var(--green-900);margin:8px 2px 20px;letter-spacing:-.005em}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{display:flex;align-items:flex-start;gap:14px;width:100%;text-align:left;padding:15px 16px;border-radius:18px;border:1.5px solid var(--beige-300);background:#FFFCF5;color:var(--ink);font:500 16px/1.4 var(--font-body);cursor:pointer;transition:background .15s,border-color .15s,color .15s,transform .15s}
+.opt:hover{border-color:var(--brown-400);background:#fff}
+.opt:active{transform:scale(.99)}
+.ring{flex:none;width:22px;height:22px;display:grid;place-items:center;border-radius:50%;border:1.5px solid var(--brown-400);color:var(--green-900)}
+.ring svg{width:12px;height:12px;opacity:0}
+.opt[aria-checked="true"]{background:var(--green-700);border-color:var(--green-700);color:var(--beige-50)}
+.opt[aria-checked="true"] .ring{background:var(--tan);border-color:var(--tan)}
+.opt[aria-checked="true"] .ring svg{opacity:1}
+.hint{margin-top:16px;text-align:center;font-size:14px;color:var(--muted)}
+.half{padding:30px 22px 24px;text-align:center;border-radius:28px}
+.half .qtitle{margin:8px 0 0;font-size:24px}
+.half .arabic{margin-top:16px;font-family:var(--font-arabic);font-size:clamp(23px,6.6vw,32px);line-height:1.8;direction:rtl;color:var(--green-800)}
+.ayah{font-family:var(--font-display);font-style:italic;font-weight:500;font-size:20px;line-height:1.3;color:var(--green-900)}
+.half .src{margin-top:8px;font-size:13px;font-weight:700;color:var(--brown-600)}
+.half .note{margin:16px auto 0;max-width:32ch;font-size:16px}
+.half .btn{margin-top:22px}
+</style>
+<section id="quiz" hidden aria-label="Quiz questions"></section>
+
+<style>
+.loader{margin-top:28px;padding:44px 24px 36px;text-align:center}
+.loader svg{width:64px;height:64px;color:var(--brown-600);animation:flick 1.1s ease-in-out infinite alternate;transform-origin:50% 90%}
+.lt{margin-top:16px;font-family:var(--font-display);font-size:22px;font-weight:600;color:var(--green-900)}
+.bar{height:6px;border-radius:99px;background:var(--beige-200);margin:22px auto 0;max-width:260px;overflow:hidden}
+.bar span{display:block;height:100%;background:var(--green-700);transform-origin:left;animation:fill var(--dur,1.8s) linear forwards}
+@keyframes fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes flick{from{transform:scale(1) rotate(-2deg)}to{transform:scale(1.06) rotate(2deg)}}
+</style>
+<section id="loading" hidden aria-live="polite">
+  <div class="card loader">
+    <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 4c2 8 13 12 13 25a13 13 0 0 1-26 0c0-6 4-10 7-14 1 4 3 6 5 7 1-6 0-12 1-18z"/><path d="M24 44a6 6 0 0 1-6-6c0-4 3-6 6-10 3 4 6 6 6 10a6 6 0 0 1-6 6z"/></svg>
+    <p class="lt" id="loadText" tabindex="-1">Reading your answers</p>
+    <div class="bar"><span id="barFill"></span></div>
+  </div>
+</section>
+
+<style>
+.arch.sm{--r:130px;padding:40px 24px 32px}
+.arch.sm .badge{width:62px;height:62px;margin-bottom:10px}
+.arch.sm .badge svg{width:28px;height:28px}
+.arch.sm h1{font-size:clamp(30px,8.4vw,38px)}
+.arch.sm .sub{font-size:16px;margin-top:12px}
+.teaser{margin-top:16px}
+.lockpill{display:inline-flex;align-items:center;gap:10px;max-width:100%;padding:9px 18px;border-radius:999px;background:rgba(224,193,147,.14);border:1px solid rgba(224,193,147,.35)}
+.lockpill svg{flex:none;width:18px;height:18px;color:var(--tan)}
+.blur{font-family:var(--font-display);font-weight:600;font-size:19px;color:var(--beige-50);filter:blur(6px);user-select:none;-webkit-user-select:none}
+.form{display:flex;flex-direction:column;gap:16px;margin-top:16px}
+.field{display:flex;flex-direction:column;gap:7px}
+.field label{font-weight:600;font-size:15px;color:var(--green-900)}
+.field .opt-l{font-weight:500;color:var(--muted)}
+.input{width:100%;min-height:52px;padding:0 16px;border-radius:14px;border:1.5px solid var(--beige-300);background:#FFFDF8;color:var(--ink);font:500 16px var(--font-body)}
+.input::placeholder{color:#A39079}
+.input:focus-visible{outline:3px solid var(--brown-400);outline-offset:2px;border-color:var(--brown-400)}
+.input[aria-invalid="true"]{border-color:var(--error);background:#FFF8F4}
+.at{position:relative}
+.at>span{position:absolute;left:16px;top:50%;transform:translateY(-50%);font-weight:600;color:var(--muted);pointer-events:none}
+.at .input{padding-left:33px}
+.help{font-size:13.5px;line-height:1.45;color:var(--muted)}
+.err{font-size:14px;font-weight:600;color:var(--error)}
+.consent{margin-top:-4px;font-size:13px;line-height:1.5;color:var(--muted);text-align:center}
+.locklist{list-style:none;padding:0;margin-top:12px;display:flex;flex-direction:column;gap:10px}
+.locklist li{display:flex;gap:12px;align-items:center;font-size:15.5px}
+.lk{flex:none;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:var(--sand);color:var(--brown-600)}
+.lk svg{width:15px;height:15px}
+</style>
+<section id="gate" hidden aria-labelledby="gateTitle">
+  <header class="arch sm">
+    <div class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg></div>
+    <p class="eyebrow">All 6 answered</p>
+    <h1 id="gateTitle" tabindex="-1">Your result is ready</h1>
+    <p class="teaser"><span class="lockpill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg><span class="blur" id="blurName" aria-hidden="true">Your result</span><span class="sr">Your result stays hidden until you add your details.</span></span></p>
+    <p class="sub">Add your details to unlock your result and your roadmap.</p>
+  </header>
+
+  <form class="card form" id="leadForm" novalidate>
+    <div class="field">
+      <label for="fName">First name</label>
+      <input class="input" id="fName" name="first_name" type="text" autocomplete="given-name" maxlength="40" required aria-describedby="fNameErr">
+      <p class="err" id="fNameErr" hidden></p>
+    </div>
+    <div class="field">
+      <label for="fEmail">Email</label>
+      <input class="input" id="fEmail" name="email" type="email" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="120" required aria-describedby="fEmailErr">
+      <p class="err" id="fEmailErr" hidden></p>
+    </div>
+    <div class="field">
+      <label for="fIg">Instagram handle <span class="opt-l">(optional)</span></label>
+      <div class="at"><span aria-hidden="true">@</span><input class="input" id="fIg" name="instagram" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="60" placeholder="yourhandle" aria-describedby="fIgHelp fIgErr"></div>
+      <p class="help" id="fIgHelp">So Anam knows it’s you when you message her.</p>
+      <p class="err" id="fIgErr" hidden></p>
+    </div>
+    <p class="err" id="fFormErr" role="alert" hidden></p>
+    <button class="btn" type="submit">Show my result</button>
+    <p class="consent">By continuing, you agree to get emails from Anam with tips and offers. You can unsubscribe anytime.</p>
+  </form>
+
+  <div class="card inside" style="margin-top:14px">
+    <h2>Inside your result</h2>
+    <ul class="locklist">
+      <li><span class="lk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg></span><span>Your result, and why it happens</span></li>
+      <li><span class="lk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg></span><span>What staying in it is quietly costing you</span></li>
+      <li><span class="lk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg></span><span>Your first step for this week, and your roadmap</span></li>
+    </ul>
+  </div>
+</section>
+
+<style>
+.hero{padding-bottom:72px}
+.hero h1{font-size:clamp(32px,9vw,42px)}
+.tagline{margin:12px auto 0;max-width:26ch;font-family:var(--font-display);font-style:italic;font-weight:500;font-size:19px;line-height:1.3;color:var(--beige-200)}
+.ig{position:relative;z-index:2;margin:-48px 10px 0;padding:18px;border-color:var(--beige-300);box-shadow:0 20px 34px -20px rgba(20,48,31,.6)}
+.ig-head{display:flex;align-items:center;gap:12px}
+.mono{flex:none;width:46px;height:46px;display:grid;place-items:center;border-radius:50%;background:var(--green-700);color:var(--tan);font:600 22px/1 var(--font-display);box-shadow:0 0 0 3px var(--beige-50),0 0 0 4.5px var(--tan)}
+.ig-name{font-family:var(--font-display);font-weight:600;font-size:18px;line-height:1.15;color:var(--green-900)}
+.ig-handle{font-size:14px;color:var(--muted)}
+.ig-msg{margin-top:12px;font-size:15.5px;line-height:1.5}
+.ig-actions{display:grid;grid-template-columns:1fr auto;gap:10px;margin-top:14px}
+.ig-note{margin-top:10px;font-size:13.5px;color:var(--muted);text-align:center}
+@media (max-width:350px){.ig-actions{grid-template-columns:1fr}}
+.body{margin-top:10px;font-size:16.5px}
+.sec{margin-top:18px}
+.sec p:not(.eyebrow){margin-top:3px;font-size:16px}
+.told{margin-top:18px;display:flex;flex-direction:column;gap:8px}
+.told blockquote{padding:2px 0 2px 12px;border-left:3px solid var(--tan);font-style:italic;font-size:15px;color:var(--muted)}
+.trap h2{margin-top:6px;font-size:24px}
+.trap p:not(.eyebrow){margin-top:8px;font-size:16.5px}
+.cost{background:radial-gradient(120% 70% at 50% 0%,#4B321F 0%,var(--brown-800) 62%);border-color:var(--brown-800);color:var(--beige-100);padding:30px 22px 28px}
+.num{display:block;margin-top:4px;font-family:var(--font-display);font-weight:600;font-size:clamp(88px,27vw,116px);line-height:.92;letter-spacing:-.035em;color:var(--tan);font-variant-numeric:lining-nums}
+.bigline{margin-top:8px;font-family:var(--font-display);font-style:italic;font-weight:500;font-size:24px;line-height:1.22;color:var(--beige-50);text-wrap:balance}
+.costsub{margin-top:12px;font-size:15.5px;color:var(--beige-200)}
+.cost h3{margin-top:24px;padding-top:22px;border-top:1px solid rgba(224,193,147,.25);font-family:var(--font-display);font-weight:600;font-size:21px;color:var(--beige-50)}
+.path{list-style:none;padding:0;margin-top:16px}
+.path li{position:relative;padding:0 0 20px 32px}
+.path li:last-child{padding-bottom:0}
+.path li::before{content:"";position:absolute;left:2px;top:4px;width:14px;height:14px;border-radius:50%;border:2px solid var(--tan);background:var(--brown-800)}
+.path li:nth-child(2)::before{background:rgba(224,193,147,.4)}
+.path li:nth-child(3)::before{background:rgba(224,193,147,.75)}
+.path li:nth-child(4)::before{background:var(--tan);box-shadow:0 0 0 5px rgba(224,193,147,.18)}
+.path li:not(:last-child)::after{content:"";position:absolute;left:8px;top:22px;bottom:2px;width:2px;background:rgba(224,193,147,.28)}
+.stage{display:block;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--tan)}
+.path p{margin-top:2px;font-size:16px;line-height:1.45;color:var(--beige-100)}
+.path li:last-child p{color:var(--beige-50);font-weight:600}
+.costrows{list-style:none;padding:0;margin-top:14px}
+.costrows li{display:grid;grid-template-columns:40px 1fr;gap:14px;align-items:start;padding:14px 0;border-top:1px solid var(--beige-200)}
+.costrows li:first-child{border-top:0;padding-top:4px}
+.costrows li:last-child{padding-bottom:0}
+.ci{width:40px;height:40px;display:grid;place-items:center;border-radius:50%;background:var(--sand);color:var(--brown-600)}
+.ci svg{width:20px;height:20px}
+.cl{display:block;margin-bottom:2px;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--brown-600)}
+.costrows p{font-size:16px;line-height:1.45}
+.good{margin-top:6px;font-size:16.5px}
+.tonbox{margin-top:18px;padding-top:18px;border-top:1px solid var(--beige-200)}
+.tonhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:6px}
+.tonhead h2{font-size:24px}
+.time{flex:none;white-space:nowrap;padding:4px 10px;border-radius:999px;background:var(--sand);font-size:13.5px;font-weight:700;color:var(--brown-600)}
+.tonbox .text{margin-top:8px;font-size:16.5px}
+.stepsol{margin:12px 0 0;padding-left:22px;display:flex;flex-direction:column;gap:8px;font-size:16.5px;line-height:1.45}
+.stepsol li::marker{font-weight:700;color:var(--brown-600)}
+.lockrow{display:flex;gap:12px;align-items:center;margin-top:18px;padding:14px;border-radius:16px;background:var(--beige-100);border:1px dashed var(--beige-300)}
+.lockrow>svg{flex:none;width:34px;height:34px;padding:8px;border-radius:50%;background:var(--sand);color:var(--brown-600)}
+.lockrow .lkl{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--brown-600)}
+.lockrow .lkt{margin-top:3px;font-size:16px;font-weight:600;line-height:1.35;color:var(--green-900)}
+.duastrip{margin-top:18px;padding:20px 16px;border-radius:20px;background:var(--sage);color:var(--green-900);text-align:center}
+.arabic{font-family:var(--font-arabic);font-size:28px;line-height:1.9;direction:rtl;margin:10px 0 2px}
+.translit{font-style:italic;font-size:15px;color:var(--green-800)}
+.meaning{margin-top:8px;font-size:16px}
+.src{margin-top:8px;font-size:13px;font-weight:700;color:var(--brown-600)}
+.prod{background:var(--green-900);border-color:var(--green-900);color:var(--beige-50);padding:28px 20px}
+.prod h2{margin-top:6px;font-size:27px;color:var(--beige-50)}
+.prod .intro{margin-top:10px;font-size:16px;color:var(--beige-200)}
+.prod .intro b{color:var(--beige-50);font-weight:600}
+.track{margin-top:22px}
+.track ol{list-style:none;padding:0;display:flex;justify-content:space-between;position:relative}
+.track ol::before{content:"";position:absolute;left:15px;right:15px;top:50%;height:2px;background:rgba(224,193,147,.3);transform:translateY(-50%)}
+.track li{position:relative;width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:var(--green-800);border:1.5px solid rgba(224,193,147,.45);color:var(--tan)}
+.track li svg{width:14px;height:14px}
+.track li.done{background:var(--tan);border-color:var(--tan);color:var(--green-900)}
+.tlabels{display:flex;justify-content:space-between;margin-top:8px;font-size:12.5px;font-weight:700;letter-spacing:.04em;color:var(--beige-200)}
+.cover{margin:24px auto 0;width:min(100%,230px);border-radius:22px;overflow:hidden;background:#F5F4F0;box-shadow:0 18px 30px -18px rgba(0,0,0,.65)}
+.cover img{display:block;width:100%;height:auto}
+.gets{list-style:none;padding:0;margin:24px 0 0;display:flex;flex-direction:column;gap:14px}
+.gets li{display:flex;gap:12px;align-items:flex-start;font-size:15.5px;line-height:1.45;color:var(--beige-100)}
+.gets li svg{flex:none;width:22px;height:22px;margin-top:1px;padding:4px;border-radius:50%;background:var(--tan);color:var(--green-900)}
+.gets b{color:var(--beige-50)}
+.vs{margin-top:24px;padding:16px;border-radius:16px;background:rgba(224,193,147,.12);border:1px solid rgba(224,193,147,.28);font-family:var(--font-display);font-style:italic;font-weight:500;font-size:19px;line-height:1.35;color:var(--beige-50);text-align:center;text-wrap:balance}
+.price{display:flex;align-items:baseline;justify-content:center;gap:10px;margin:20px 0 14px}
+.price b{font-family:var(--font-display);font-weight:600;font-size:46px;line-height:1;color:var(--tan)}
+.price span{font-size:14px;color:var(--beige-200)}
+.dm{text-align:center}
+.dm p{margin:8px 0 16px;font-size:16px}
+.after{display:flex;flex-direction:column;gap:14px;margin-top:20px}
+.fine{font-size:13px;line-height:1.55;color:var(--muted);text-align:center;padding:0 6px}
+.signoff{margin-top:6px;text-align:center;font-family:var(--font-display);font-style:italic;font-size:18px;line-height:1.35;color:var(--green-800)}
+.signoff span{font-style:normal;font-weight:600;font-size:22px}
+</style>
+<section id="result" hidden aria-label="Your result"></section>
+
+</main>
+
+<!-- Netlify reads this hidden form when the page is hosted there. It does nothing on other hosts. -->
+<form name="spark-quiz" data-netlify="true" netlify-honeypot="bot-field" hidden>
+  <input type="text" name="first_name">
+  <input type="email" name="email">
+  <input type="text" name="instagram">
+  <input type="text" name="result">
+  <textarea name="answers"></textarea>
+  <input type="text" name="bot-field">
+</form>
+
+<script>
+(function(){
+  "use strict";
+
+  /* Settings */
+  var HANDLE = "anam.newwifeycoach";
+  var PRODUCT_URL = "https://shop.beacons.ai/anam.newwifeycoach/b16eebd6-5a83-4472-afaf-76f83a9d6e03";
+  var SAVE_TO_NETLIFY = false; /* optional extra backup copy in Netlify Forms (the free plan has a monthly limit). Leads are saved to Systeme.io either way */
+  var IG_PROFILE = "https://www.instagram.com/" + HANDLE + "/";
+  var IG_DM = "https://ig.me/m/" + HANDLE;
+  var HALF_AFTER = 2;
+
+  function svg(vb, inner, sw){
+    return '<svg viewBox="' + vb + '" fill="none" stroke="currentColor" stroke-width="' + (sw || 1.8) + '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + '</svg>';
+  }
+  var ICONS = {
+    overwhelmed: svg("0 0 48 48", '<path d="M24 41S7 31 7 19a9 9 0 0 1 17-4 9 9 0 0 1 17 4c0 12-17 22-17 22z"/><path d="M15 22c2-3 4-3 6 0s4 3 6 0 4-3 6 0"/>'),
+    awakening: svg("0 0 48 48", '<path d="M6 36h36"/><path d="M14 36a10 10 0 0 1 20 0"/><path d="M24 12v6"/><path d="M11 21l4 4"/><path d="M37 21l-4 4"/><path d="M4 28h5"/><path d="M39 28h5"/><path d="M14 42h20" opacity=".5"/>'),
+    steadying: svg("0 0 48 48", '<circle cx="24" cy="10" r="4"/><path d="M24 14v28"/><path d="M16 22h16"/><path d="M8 29c0 9 7 13 16 13s16-4 16-13"/>'),
+    leader: svg("0 0 48 48", '<rect x="10" y="10" width="28" height="28" rx="2"/><rect x="10" y="10" width="28" height="28" rx="2" transform="rotate(45 24 24)"/><circle cx="24" cy="24" r="3.5" fill="currentColor" stroke="none"/>')
+  };
+  var I = {
+    lock: svg("0 0 24 24", '<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/>', 2),
+    check: svg("0 0 16 16", '<path d="M3.5 8.5l3 3 6-7"/>', 2.4),
+    chat: svg("0 0 24 24", '<path d="M20 11.5a8 8 0 0 1-11.6 7.1L4 20l1.3-4A8 8 0 1 1 20 11.5z"/>', 2),
+    back: svg("0 0 24 24", '<path d="M15 5l-7 7 7 7"/>', 2),
+    rings: svg("0 0 24 24", '<circle cx="9" cy="14.5" r="5.5"/><circle cx="15" cy="14.5" r="5.5"/><path d="M7.5 5.6L9 4l1.5 1.6L9 7.4z"/>'),
+    heart: svg("0 0 24 24", '<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z"/>'),
+    home: svg("0 0 24 24", '<path d="M3.5 11L12 4l8.5 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/>'),
+    moon: svg("0 0 24 24", '<path d="M19.5 14.5A8 8 0 1 1 9.5 4.5a6.5 6.5 0 0 0 10 10z"/>'),
+    sprout: svg("0 0 24 24", '<path d="M12 21v-8"/><path d="M12 13c-4.5 0-6.5-3-6.5-7 4.5 0 6.5 3 6.5 7z"/><path d="M12 13c4.5 0 6.5-3 6.5-7-4.5 0-6.5 3-6.5 7z"/>')
+  };
+  var STAGES = ["Now", "In 6 months", "In a year", "In 5 years"];
+
+  var TYPES = {
+    overwhelmed: {
+      name: "The Overwhelmed Heart",
+      tagline: "The hurt follows you to bed, and at 2 am you’re still replaying it.",
+      now: "Right now, you’re telling yourself it’s him, it’s his mother, but in your heart you already know the truth. It starts when your husband dismisses your feelings and gives you the silent treatment. This hurt follows you to bed, and at 2 am you’re still replaying the conversation and whether you said too much or too little.",
+      why: "When a dismissal or the silent treatment hits, the hurt has nowhere to go. It replays all night, then spills onto the people closest to you.",
+      trap: ["Going cold and waiting for them to notice", "Going quiet and waiting for others to notice can feel safer than saying it. The days get colder, nobody guesses what’s wrong, and the hurt keeps growing."],
+      ahead: [
+        "You replay conversations at night and snap at the people you love.",
+        "The cold days get longer, and the same moments keep turning into the same arguments.",
+        "Salah gets rushed, meals get skipped, and your mind never really rests.",
+        "You’re worn out from carrying every hurt alone, and the people you love feel it too."
+      ],
+      night: "replaying the conversation at 2 am",
+      goal: "to settle your mind and stop replaying it",
+      costs: [
+        ["rings", "Your marriage", "You go cold for days, and the same moments keep turning into repeated arguments."],
+        ["heart", "Your heart", "Hurt that follows you to bed, and a mind that won’t switch off at 2 am."],
+        ["home", "Your children", "Snapping at your kids over something that isn’t about them."],
+        ["moon", "Your deen", "Rushing your Salah while your mind is still on the conversation."],
+        ["sprout", "Yourself", "Skipping meals while you wait for others to notice."]
+      ],
+      step: {
+        title: "Naming it so it can let you go",
+        time: "5 min",
+        text: "When someone’s words are still playing on repeat in your mind, tell yourself: “That was said this morning. It’s evening now. And I’m still holding it. Am I being fair to myself?” Then notice your body (this is magic, I’m telling you): unclench your jaw, drop your shoulders, breathe out 2 times longer than you breathe in. This is to regulate yourself, because the real talk comes later, once you feel regulated enough. It’s also your moment to check in before it spills onto your hubby or kids: “Am I going to hand this to them?”",
+        steps: null,
+        locked: "Let Salah be your powerhouse"
+      }
+    },
+    awakening: {
+      name: "The Awakening Heart",
+      tagline: "Same conflicts, same cycle, and you’ve started to see it.",
+      now: "Right now, you feel like you are stuck in your marriage with the same repetitive conflicts. In an effort not to react, you don’t realise how you slip. Now you are looking for ways to apologise “again”, or telling yourself “he never understands, I’ve tried everything”.",
+      why: "Holding yourself back stops the reaction in the moment, and the trigger underneath stays right where it was, so it comes back. You can’t find a solution for a conflict until you catch the trigger from its root.",
+      trap: ["Apologising “again”", "Saying sorry again to keep the peace feels like the quickest way out. It ends today’s argument and leaves the trigger exactly where it was."],
+      ahead: [
+        "You’re stuck in the same repetitive conflicts, and trying not to react wears you down.",
+        "Apologising “again” becomes automatic, and “he never understands” becomes how you see him.",
+        "Your sleep gets lighter and your confidence in yourself gets smaller.",
+        "The same conflicts are still there, and the connection you wanted has worn thin."
+      ],
+      night: "the same conflict on repeat",
+      goal: "to catch the trigger at its root",
+      costs: [
+        ["rings", "Your marriage", "Your connection with your husband, as the same conflict keeps coming back."],
+        ["heart", "Your heart", "Your sanity and your restful sleep."],
+        ["home", "Your children", "Your children, now or one day, grow up watching the same conflict repeat."],
+        ["moon", "Your deen", "Your connection with Allah."],
+        ["sprout", "Yourself", "Your confidence in yourself and your self-respect."]
+      ],
+      step: {
+        title: "Let Salah be your powerhouse",
+        time: "5 min",
+        text: "On the nights your mind won’t stop spinning, that’s exactly when to turn to Allah first. Even two rak’ahs. Because Salah is the way back to calmness :)",
+        steps: null,
+        locked: "Watch for recurring conflicts"
+      }
+    },
+    steadying: {
+      name: "The Steadying Heart",
+      tagline: "You know what to do, and the real moment still gets away from you.",
+      now: "You know what emotional regulation is, and still can’t make yourself do it in the real moment. You also think you’ve tried your best to stay calm, communicate and set boundaries, but nothing works.",
+      why: "Knowing what to do and doing it in the heat of the moment are two different skills. Your body reacts first, so the calm you know about arrives too late. Reflection and practice gradually teach you how to be at peace with a trigger, Insha’Allah.",
+      trap: ["Trying harder in the moment", "When it keeps going wrong, the natural move is to try harder to stay calm once the trigger has already landed. By then it’s late. The change starts one step earlier."],
+      ahead: [
+        "You know exactly what to do, and the moment still gets away from you.",
+        "The same conflicts keep repeating with your husband and your family.",
+        "It feels like a gap in your iman, and you wonder why nothing works.",
+        "You’re still struggling to be the calm, regulated mum you want to be."
+      ],
+      night: "knowing what to do and still reacting",
+      goal: "to stay calm in the real moment",
+      costs: [
+        ["rings", "Your marriage", "Peace, as the same conflicts keep repeating with your husband and other family members."],
+        ["heart", "Your relationships", "Consistency in your relationships."],
+        ["home", "Your children", "A strong and stable relationship with your kids as an emotionally regulated mom."],
+        ["moon", "Your deen", "Your closeness with Allah, because it feels like a gap in your iman."],
+        ["sprout", "Yourself", "The best version of yourself you always wanted to be, and your goals and aspirations, because you’re still struggling just to be a good wife and mom."]
+      ],
+      step: {
+        title: "Reach for Allah one step earlier",
+        time: "1 min",
+        text: "Instead of turning to Allah only when you’re already triggered, reach for Him one step earlier this week. When you feel the trigger coming, before you say or do anything, talk to Allah: “Ya Allah, help me stay calm” or “Ya Allah, help me not say anything that’s displeasing to you.”",
+        steps: null,
+        locked: "Track one trigger for 7 days"
+      }
+    },
+    leader: {
+      name: "The Regulated Leader",
+      tagline: "You’ve steadied yourself, and he still feels blamed.",
+      now: "You can regulate yourself, but when it comes to handling others’ emotions, they feel attacked, blamed and disrespected, especially your husband. No matter how much you regulate yourself, he still doesn’t understand what you want to say. Your boundaries have been crossed multiple times despite the fact that you communicated them clearly.",
+      why: "A calm, clear message can still land as blame. Once he feels attacked, he’s busy defending himself and stops hearing what you actually need.",
+      trap: ["Saying it more clearly", "When your boundaries get crossed, the natural move is to explain them better or say them again. He’s reacting to how it lands, so a clearer version often lands the same way."],
+      ahead: [
+        "You communicate calmly and clearly, and he still feels blamed.",
+        "Your boundaries keep getting crossed, and each time takes a little more of your peace.",
+        "Resentment builds quietly, even while you stay calm.",
+        "You stay steady and he still can’t hear you, and the closeness you wanted has faded."
+      ],
+      night: "boundaries said clearly and crossed anyway",
+      goal: "to be heard without him feeling blamed",
+      costs: [
+        ["rings", "Your marriage", "The secure, deep emotional and physical connection with him."],
+        ["moon", "Your sakina", "The peace and tranquillity that stays even during the worst phase of life, because it’s a gift from Allah."],
+        ["home", "Your children", "The role model you want to be for your kids."],
+        ["lock", "Your privacy", "Your in-laws are not respecting your boundaries."],
+        ["sprout", "Your identity", "Your identity as an emotionally intelligent woman, wife and mama."]
+      ],
+      step: {
+        title: "Say it so he can hear it",
+        time: "Next 3 talks",
+        text: "This is the time to learn how to get what you want through your communication. Follow these steps the next 3 times you talk with him or anyone in the family, and notice the difference.",
+        steps: [
+          "Choose a time when the other person is also ready to have a conversation.",
+          "Serve their favourite food (optional, but it works wonders with husbands).",
+          "Use “I” statements instead of “you”. It takes him or her out of accusation and defence mode."
+        ],
+        locked: "Steps 4 to 7: share your real feelings, ask for a solution first, and move on with your mood intact"
+      }
+    }
+  };
+
+  /* Each option: [what she taps, the result it points to]. Option 1 to 4 on every question points to results 1 to 4, in order. */
+  var QUESTIONS = [
+    { q: "How do you feel about having needs in your marriage, and communicating them?", o: [
+      ["Guilty. Even more guilty after expressing them.", "overwhelmed"],
+      ["I know it’s okay to have needs, but asking feels like too much.", "awakening"],
+      ["I know my needs, but I get emotional when it’s time to communicate.", "steadying"],
+      ["I communicate my needs without getting emotional, but he still shuts down and feels blamed.", "leader"]
+    ]},
+    { q: "How does your boundary setting look?", o: [
+      ["I didn’t try to create any because I thought it’s just the start of marriage.", "overwhelmed"],
+      ["I want to create boundaries but don’t know how.", "awakening"],
+      ["When I try to communicate my boundaries, it’s always an issue.", "steadying"],
+      ["I comfortably communicate, but my boundaries are crossed repeatedly.", "leader"]
+    ]},
+    { q: "Do you catch the trigger before it catches you?", o: [
+      ["No, I only realise after I’ve already reacted.", "overwhelmed"],
+      ["Sometimes, but still end up reacting instead of responding.", "awakening"],
+      ["Mostly yes. But I don’t always know how to stop myself from getting triggered.", "steadying"],
+      ["Yes, and respond calmly in the moment; still, resentment is building quietly.", "leader"]
+    ]},
+    { q: "Do you feel an increased heartbeat, hot flashes, or a shaky body when you have to confront your hubby or in-laws?", o: [
+      ["Yes, every single time, and it’s visible on the outside as well.", "overwhelmed"],
+      ["I try to stay calm outwardly, but I can feel it inside my body.", "awakening"],
+      ["Sometimes, depending on the intensity of the situation.", "steadying"],
+      ["I used to, but not anymore.", "leader"]
+    ]},
+    { q: "When you’re upset with your husband, what happens to your closeness with him (emotionally and physically)?", o: [
+      ["I shut down completely, no closeness of any kind until it’s fully resolved.", "overwhelmed"],
+      ["I act normal around him, but inside I feel far away.", "awakening"],
+      ["I try to stay warm, but part of me is still holding back.", "steadying"],
+      ["I can stay close, but I’m still learning how to do that without suppressing what I actually feel.", "leader"]
+    ]},
+    { q: "How often do you and your husband end up in the same conflict, no matter what the reason is?", o: [
+      ["I didn’t try to notice.", "overwhelmed"],
+      ["Almost daily.", "awakening"],
+      ["Weekly.", "steadying"],
+      ["We have neither many conflicts nor a strong connection.", "leader"]
+    ]}
+  ];
+
+  var reduce = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  var screens = {
+    intro: document.getElementById("intro"),
+    quiz: document.getElementById("quiz"),
+    loading: document.getElementById("loading"),
+    gate: document.getElementById("gate"),
+    result: document.getElementById("result")
+  };
+  var form = document.getElementById("leadForm");
+  var fName = document.getElementById("fName");
+  var fEmail = document.getElementById("fEmail");
+  var formErr = document.getElementById("fFormErr");
+  var sending = false;
+  var fIg = document.getElementById("fIg");
+  var eName = document.getElementById("fNameErr");
+  var eEmail = document.getElementById("fEmailErr");
+  var eIg = document.getElementById("fIgErr");
+
+  var state = { screen: "intro", i: 0, answers: [], key: null, lead: { name: "", email: "", ig: "" } };
+  var locked = false;
+  var run = 0;
+
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+
+  function show(name, focusSel, label){
+    Object.keys(screens).forEach(function(k){ screens[k].hidden = (k !== name); });
+    state.screen = label || name;
+    try { window.scrollTo(0, 0); } catch (e) {}
+    if (focusSel) {
+      var t = screens[name].querySelector(focusSel);
+      if (t) { try { t.focus({ preventScroll: true }); } catch (e) {} }
+    }
+  }
+
+  function topbar(done, now){
+    var segs = "";
+    for (var s = 0; s < QUESTIONS.length; s++) {
+      segs += '<span class="seg' + (s < done ? " done" : (s === now ? " now" : "")) + '"></span>';
+    }
+    var shown = Math.min(now >= 0 ? now + 1 : done, QUESTIONS.length);
+    return '<div class="topbar">' +
+      '<button type="button" class="back" id="backBtn" aria-label="Go back">' + I.back + '</button>' +
+      '<div class="segments" aria-hidden="true">' + segs + '</div>' +
+      '<span class="count">' + shown + ' / ' + QUESTIONS.length + '</span>' +
+    '</div>';
+  }
+
+  function renderQuestion(i){
+    state.i = i;
+    var q = QUESTIONS[i];
+    var chosen = state.answers[i];
+    var opts = q.o.map(function(o, idx){
+      return '<button type="button" class="opt" role="radio" aria-checked="' + (chosen === idx) + '" data-idx="' + idx + '">' +
+        '<span class="ring">' + I.check + '</span><span>' + esc(o[0]) + '</span></button>';
+    }).join("");
+    screens.quiz.innerHTML = topbar(i, i) +
+      '<div class="card qcard enter">' +
+        '<p class="kicker">' + (i === QUESTIONS.length - 1 ? "Last one" : "Question " + (i + 1)) + '</p>' +
+        '<h2 class="qtitle" id="qt" tabindex="-1">' + esc(q.q) + '</h2>' +
+        '<div class="opts" role="radiogroup" aria-labelledby="qt">' + opts + '</div>' +
+      '</div>' +
+      '<p class="hint">' + "Pick the one that sounds most like you. There are no wrong answers." + '</p>';
+    show("quiz", ".qtitle");
+    document.getElementById("backBtn").addEventListener("click", function(){
+      if (i === 0) show("intro", "#introTitle");
+      else if (i === HALF_AFTER + 1) renderHalfway();
+      else renderQuestion(i - 1);
+    });
+    var btns = screens.quiz.querySelectorAll(".opt");
+    Array.prototype.forEach.call(btns, function(b){
+      b.addEventListener("click", function(){ choose(parseInt(b.getAttribute("data-idx"), 10)); });
+    });
+  }
+
+  function renderHalfway(){
+    screens.quiz.innerHTML = topbar(HALF_AFTER + 1, -1) +
+      '<div class="card half enter">' +
+        '<p class="kicker">Halfway there</p>' +
+        '<h2 class="qtitle" tabindex="-1">A reminder before you keep going</h2>' +
+        '<p class="arabic" lang="ar">وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً</p>' +
+        '<p class="ayah">“And He placed between you love and mercy.”</p>' +
+        '<p class="src">Surah Ar-Rum 30:21</p>' +
+        '<p class="note">Allah placed love and mercy between spouses. Three more questions, and you’ll see what’s getting in the way of yours.</p>' +
+        '<button type="button" class="btn" id="keepBtn">Keep going</button>' +
+      '</div>';
+    show("quiz", ".qtitle", "half");
+    document.getElementById("backBtn").addEventListener("click", function(){ renderQuestion(HALF_AFTER); });
+    document.getElementById("keepBtn").addEventListener("click", function(){ renderQuestion(HALF_AFTER + 1); });
+  }
+
+  function choose(idx){
+    if (locked || state.screen !== "quiz") return;
+    locked = true;
+    var i = state.i;
+    state.answers[i] = idx;
+    var btns = screens.quiz.querySelectorAll(".opt");
+    for (var k = 0; k < btns.length; k++) btns[k].setAttribute("aria-checked", String(k === idx));
+    setTimeout(function(){
+      locked = false;
+      if (i === HALF_AFTER) renderHalfway();
+      else if (i < QUESTIONS.length - 1) renderQuestion(i + 1);
+      else finish();
+    }, reduce ? 120 : 340);
+  }
+
+  function computeType(){
+    var counts = { overwhelmed: 0, awakening: 0, steadying: 0, leader: 0 };
+    var picked = [];
+    QUESTIONS.forEach(function(q, qi){
+      var o = q.o[state.answers[qi]];
+      if (o && o[1]) { counts[o[1]]++; picked.push(o[1]); }
+    });
+    var max = Math.max(counts.overwhelmed, counts.awakening, counts.steadying, counts.leader);
+    var tied = Object.keys(counts).filter(function(k){ return counts[k] === max; });
+    if (tied.length === 1) return tied[0];
+    for (var n = picked.length - 1; n >= 0; n--) { if (tied.indexOf(picked[n]) !== -1) return picked[n]; }
+    return tied[0];
+  }
+
+  function finish(){
+    state.key = computeType();
+    var token = ++run;
+    var dur = reduce ? 600 : 2000;
+    var steps = ["Reading your answers", "Finding your result", "Almost ready"];
+    var lt = document.getElementById("loadText");
+    var bar = document.getElementById("barFill");
+    lt.textContent = steps[0];
+    bar.style.setProperty("--dur", dur + "ms");
+    bar.style.animation = "none"; void bar.offsetWidth; bar.style.animation = "";
+    show("loading", ".lt");
+    if (!reduce) {
+      setTimeout(function(){ if (token === run) lt.textContent = steps[1]; }, dur / 3);
+      setTimeout(function(){ if (token === run) lt.textContent = steps[2]; }, (dur / 3) * 2);
+    }
+    setTimeout(function(){ if (token === run && state.screen === "loading") showGate(); }, dur + 150);
+  }
+
+  function showGate(){
+    if (!state.key) { show("intro"); return; }
+    document.getElementById("blurName").textContent = TYPES[state.key].name;
+    if (!fName.value && state.lead.name) fName.value = state.lead.name;
+    if (!fEmail.value && state.lead.email) fEmail.value = state.lead.email;
+    if (!fIg.value && state.lead.ig) fIg.value = state.lead.ig;
+    show("gate", "#gateTitle");
+  }
+
+  function setErr(input, el, msg){
+    if (msg) { el.textContent = msg; el.hidden = false; input.setAttribute("aria-invalid", "true"); }
+    else { el.textContent = ""; el.hidden = true; input.removeAttribute("aria-invalid"); }
+  }
+
+  function cleanHandle(v){
+    v = (v || "").trim();
+    var m = v.match(/instagram\.com\/([A-Za-z0-9._]+)/i);
+    if (m) v = m[1];
+    return v.replace(/^@+/, "").replace(/\/+$/, "");
+  }
+
+  fIg.addEventListener("input", function(){
+    if (/^@/.test(fIg.value)) fIg.value = fIg.value.replace(/^@+/, "");
+  });
+  [[fName, eName], [fEmail, eEmail], [fIg, eIg]].forEach(function(pair){
+    pair[0].addEventListener("input", function(){ if (!pair[1].hidden) setErr(pair[0], pair[1], ""); });
+  });
+
+  form.addEventListener("submit", function(e){
+    e.preventDefault();
+    var name = fName.value.replace(/\s+/g, " ").trim();
+    var email = fEmail.value.trim();
+    var ig = cleanHandle(fIg.value);
+    var firstBad = null;
+    if (!name) { setErr(fName, eName, "Please add your first name."); firstBad = firstBad || fName; }
+    else setErr(fName, eName, "");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+      setErr(fEmail, eEmail, email ? "Please check your email. It should look like name@example.com." : "Please add your email.");
+      firstBad = firstBad || fEmail;
+    } else setErr(fEmail, eEmail, "");
+    if (ig && !/^[A-Za-z0-9._]{1,30}$/.test(ig)) {
+      setErr(fIg, eIg, "Instagram handles only use letters, numbers, dots and underscores.");
+      firstBad = firstBad || fIg;
+    } else setErr(fIg, eIg, "");
+    if (firstBad) { firstBad.focus(); return; }
+    if (name === name.toLowerCase()) name = name.charAt(0).toUpperCase() + name.slice(1);
+    state.lead = { name: name, email: email, ig: ig };
+    if (state.savedEmail === email) { renderResult(); return; } /* already saved in this visit */
+    if (sending) return;
+    sending = true;
+    formErr.hidden = true;
+    var btn = form.querySelector('button[type="submit"]');
+    var label = btn.textContent;
+    btn.disabled = true; btn.textContent = "One moment...";
+    sendLead().then(function(ok){
+      sending = false; btn.disabled = false; btn.textContent = label;
+      if (!ok) {
+        formErr.textContent = "We couldn\u2019t save that just now. Please try again.";
+        formErr.hidden = false;
+        return;
+      }
+      state.savedEmail = email;
+      trackLead();
+      backupToNetlify();
+      renderResult();
+    });
+  });
+
+  function goalEcho(){ return state.key ? TYPES[state.key].goal : "to feel close to him again"; }
+  function nightEcho(){ return state.key ? TYPES[state.key].night : "feeling far from him"; }
+
+  /* Sends the lead to the Netlify function, which saves the contact in Systeme.io.
+     The Systeme.io API key never appears in this page. It lives in Netlify environment variables. */
+  function sendLead(){
+    var payload = {
+      name: state.lead.name,
+      email: state.lead.email,
+      instagram: state.lead.ig ? "@" + state.lead.ig : "",
+      result: TYPES[state.key].name
+    };
+    return fetch("/.netlify/functions/submit-lead", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    }).then(function(r){ return r.ok; }).catch(function(){ return false; });
+  }
+
+  /* Meta Pixel: Lead. Runs only after the lead was saved successfully.
+     Does nothing if the pixel is not on the page, so it starts working as soon as the pixel is added. */
+  function trackLead(){
+    try { if (typeof window.fbq === "function") window.fbq("track", "Lead"); } catch (e) {}
+  }
+
+  /* Optional backup copy in Netlify Forms (off by default, see SAVE_TO_NETLIFY). */
+  function backupToNetlify(){
+    if (!SAVE_TO_NETLIFY) return;
+    try {
+      var answers = QUESTIONS.map(function(q, qi){
+        var o = q.o[state.answers[qi]];
+        return (qi + 1) + ". " + (o ? o[0] : "");
+      }).join("\n");
+      var data = {
+        "form-name": "spark-quiz",
+        first_name: state.lead.name,
+        email: state.lead.email,
+        instagram: state.lead.ig ? "@" + state.lead.ig : "",
+        result: TYPES[state.key].name,
+        answers: answers,
+        "bot-field": ""
+      };
+      var body = Object.keys(data).map(function(k){ return encodeURIComponent(k) + "=" + encodeURIComponent(data[k]); }).join("&");
+      fetch("/", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: body }).catch(function(){});
+    } catch (e) {}
+  }
+
+  function renderResult(){
+    var key = state.key;
+    var t = TYPES[key];
+    var first = esc(state.lead.name || "");
+    var night = esc(nightEcho());
+    var told = [];
+    QUESTIONS.forEach(function(q, qi){
+      var o = q.o[state.answers[qi]];
+      if (o && o[1] === key) told.push(o[0]);
+    });
+    var stages = t.ahead.map(function(line, i){
+      return '<li><span class="stage">' + STAGES[i] + '</span><p>' + esc(line) + '</p></li>';
+    }).join("");
+    var rows = t.costs.map(function(r){
+      return '<li><span class="ci">' + I[r[0]] + '</span><div><span class="cl">' + esc(r[1]) + '</span><p>' + esc(r[2]) + '</p></div></li>';
+    }).join("");
+    var st = t.step;
+    var stepList = st.steps ? '<ol class="stepsol">' + st.steps.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join("") + '</ol>' : "";
+    var lockRow = '<div class="lockrow">' + I.lock + '<div><p class="lkl">Also inside the guide</p><p class="lkt">' + esc(st.locked) + '</p></div></div>';
+    var locks = "";
+    for (var n = 0; n < 7; n++) locks += '<li>' + I.lock + '</li>';
+
+    screens.result.innerHTML =
+      '<header class="arch hero enter">' +
+        '<div class="badge">' + ICONS[key] + '</div>' +
+        '<p class="eyebrow">' + (first ? first + ", your result is" : "Your result is") + '</p>' +
+        '<h1 tabindex="-1">' + esc(t.name) + '</h1>' +
+        '<p class="tagline">' + esc(t.tagline) + '</p>' +
+      '</header>' +
+
+      '<aside class="card ig" aria-label="Connect with Anam on Instagram">' +
+        '<div class="ig-head"><span class="mono" aria-hidden="true">A</span><div><p class="ig-name">Anam</p><p class="ig-handle">@' + HANDLE + '</p></div></div>' +
+        '<p class="ig-msg">Salaam' + (first ? " " + first : "") + ', I’m Anam. Once you’ve read your result, send me the word <b>SPARK</b> on Instagram and tell me you got ' + esc(t.name) + '. I’d love to hear from you, and we can look at it together.</p>' +
+        '<div class="ig-actions">' +
+          '<a class="btn sm" href="' + IG_DM + '" target="_blank" rel="noopener">' + I.chat + 'Send me SPARK</a>' +
+          '<a class="btn ghost sm" href="' + IG_PROFILE + '" target="_blank" rel="noopener" aria-label="Follow Anam on Instagram">Follow</a>' +
+        '</div>' +
+        (state.lead.ig ? '<p class="ig-note">I’ll look out for @' + esc(state.lead.ig) + ' in my messages.</p>' : '') +
+      '</aside>' +
+
+      '<div class="stack">' +
+        '<article class="card">' +
+          '<h2>Where you are right now</h2>' +
+          '<p class="body">' + esc(t.now) + '</p>' +
+          '<div class="sec"><p class="eyebrow dark">Why this happens</p><p>' + esc(t.why) + '</p></div>' +
+          (told.length ? '<div class="told"><p class="eyebrow dark">You told me</p>' +
+            told.slice(0, 3).map(function(x){ return '<blockquote>“' + esc(x) + '”</blockquote>'; }).join("") + '</div>' : '') +
+        '</article>' +
+
+        '<article class="card trap"><p class="eyebrow dark">The common trap</p><h2>' + esc(t.trap[0]) + '</h2><p>' + esc(t.trap[1]) + '</p></article>' +
+
+        '<article class="card cost" aria-label="If nothing changes">' +
+          '<p class="eyebrow">If nothing changes</p>' +
+          '<p class="num">365</p>' +
+          '<p class="bigline">more nights of ' + night + '.</p>' +
+          '<p class="costsub">That’s the next year of your marriage, one night at a time.</p>' +
+          '<h3>Where this tends to lead</h3>' +
+          '<ol class="path">' + stages + '</ol>' +
+        '</article>' +
+
+        '<article class="card">' +
+          '<h2>What it’s quietly costing you</h2>' +
+          '<p class="lead">This reaches further than your evenings.</p>' +
+          '<ul class="costrows">' + rows + '</ul>' +
+        '</article>' +
+
+        '<article class="card tonight">' +
+          '<p class="eyebrow green">The good news</p>' +
+          '<p class="good">Every result on this quiz can change with small, steady steps, Insha’Allah. Being this honest with yourself is already the first one.</p>' +
+          '<div class="tonbox">' +
+            '<p class="eyebrow dark">Start here this week</p>' +
+            '<div class="tonhead"><h2>' + esc(st.title) + '</h2><span class="time">' + esc(st.time) + '</span></div>' +
+            '<p class="text">' + esc(st.text) + '</p>' + stepList + lockRow +
+          '</div>' +
+          '<div class="duastrip"><p class="eyebrow green">Pair it with this dua</p>' +
+            '<p class="arabic" lang="ar">رَبَّنَا هَبْ لَنَا مِنْ أَزْوَاجِنَا وَذُرِّيَّاتِنَا قُرَّةَ أَعْيُنٍ</p>' +
+            '<p class="translit">Rabbana hab lana min azwajina wa dhurriyyatina qurrata a’yun</p>' +
+            '<p class="meaning">Our Lord, grant us from our spouses and children the joy of our eyes.</p>' +
+            '<p class="src">Surah Al-Furqan 25:74</p>' +
+          '</div>' +
+        '</article>' +
+
+        '<article class="card prod" aria-labelledby="prodTitle">' +
+          '<p class="eyebrow">Your roadmap continues</p>' +
+          '<h2 id="prodTitle">The Connection Spark Method</h2>' +
+          '<p class="intro">What you need most right now is <b>' + esc(goalEcho()) + '</b>. Your first step is the start. The next 7 guided steps help you get there, one at a time.</p>' +
+          '<div class="track" role="img" aria-label="Your roadmap: your first step, then 7 guided steps">' +
+            '<ol aria-hidden="true"><li class="done">' + I.check + '</li>' + locks + '</ol>' +
+            '<div class="tlabels" aria-hidden="true"><span>This week</span><span>7 guided steps</span></div>' +
+          '</div>' +
+          '<div class="cover"><img src="cover.jpg" width="578" height="965" alt="The Connection Spark Method open on a phone, with a green arch, a Let’s start button and a $9 price badge."></div>' +
+          '<ul class="gets">' +
+            '<li>' + I.check + '<span><b>An interactive 7-step guide</b> you can open on your phone, with tap-through practice scenarios for every step</span></li>' +
+            '<li>' + I.check + '<span><b>A printable companion</b> you can keep and come back to</span></li>' +
+            '<li>' + I.check + '<span><b>Real-life scripts</b> for the situations that come up most: his phone at dinner, your mother-in-law’s comments, last-minute guests with no warning, and more</span></li>' +
+          '</ul>' +
+          '<p class="vs">Another year of ' + night + ' costs far more than $9.</p>' +
+          '<div class="price"><b>$9</b><span>Opens right on your phone</span></div>' +
+          '<a class="btn tan" id="buyBtn" href="' + PRODUCT_URL + '" target="_blank" rel="noopener">Get the guide for $9</a>' +
+        '</article>' +
+
+        '<article class="card dm">' +
+          '<h2>Rather talk it through first?</h2>' +
+          '<p>If you want to discuss your quiz results, DM me on Instagram <b>@' + HANDLE + '</b>. Send me the word <b>SPARK</b> and we’ll look at your result together.</p>' +
+          '<a class="btn ghost" href="' + IG_DM + '" target="_blank" rel="noopener">' + I.chat + 'Message me on Instagram</a>' +
+        '</article>' +
+      '</div>' +
+
+      '<div class="after">' +
+        '<p class="fine">Every marriage is different, and the advice that helps one can genuinely harm another. So if things aren’t improving, or feel like they’re getting worse, please don’t wait; seek support, whether that’s with me or elsewhere. If you ever feel unsafe, afraid or controlled at home, please reach out to someone you trust or a local support service.</p>' +
+        '<button type="button" class="btn ghost" id="retakeBtn">Retake the quiz</button>' +
+        '<p class="signoff">Love &amp; prayers,<br><span>Anam</span></p>' +
+      '</div>';
+
+    show("result", "h1");
+    document.getElementById("buyBtn").addEventListener("click", function(){
+      try { if (typeof window.fbq === "function") window.fbq("track", "InitiateCheckout"); } catch (e) {}
+    });
+    document.getElementById("retakeBtn").addEventListener("click", function(){
+      state.answers = []; state.i = 0; state.key = null;
+      show("intro", "#introTitle");
+    });
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll("[data-start]"), function(b){
+    b.addEventListener("click", function(){ state.answers = []; state.key = null; renderQuestion(0); });
+  });
+
+  document.addEventListener("keydown", function(e){
+    if (state.screen !== "quiz" || e.altKey || e.ctrlKey || e.metaKey) return;
+    var n = parseInt(e.key, 10);
+    if (n >= 1 && n <= 4) choose(n - 1);
+  });
+
+  /* Keep her place if the page is updated while it's open */
+  var hot = window.claude && window.claude.hot;
+  try { if (hot && hot.snapshot) hot.snapshot(function(){ return JSON.parse(JSON.stringify(state)); }); } catch (e) {}
+  function start(data){
+    if (!data || !data.screen || data.screen === "intro") return;
+    state.answers = data.answers || [];
+    state.key = data.key || null;
+    state.lead = data.lead || state.lead;
+    if (data.screen === "quiz") renderQuestion(Math.min(data.i || 0, QUESTIONS.length - 1));
+    else if (data.screen === "half") renderHalfway();
+    else if ((data.screen === "gate" || data.screen === "loading") && state.key) showGate();
+    else if (data.screen === "result" && state.key && state.lead.name) renderResult();
+  }
+  try {
+    if (hot && hot.ready) hot.ready(start);
+    else start((hot && hot.data) || {});
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>
